@@ -1,0 +1,19 @@
+# Read by the Pi's firmware at power on. Plain text on the FEZBOOT partition: edit it on any computer.
+# A third-party DSI screen needs its own line here, for example:  dtoverlay=vc4-kms-dsi-waveshare-panel,7_0_inch
+arm_64bit=1
+disable_overscan=1
+# the 3.5 mm jack (Pi 3 and 4; the Pi 5 has none)
+dtparam=audio=on
+# the Pi's graphics driver, which draws HDMI and DSI screens
+dtoverlay=vc4-kms-v3d
+# recognise the official Raspberry Pi touch displays on the DSI port and load their settings, as Raspberry Pi OS does
+display_auto_detect=1
+# two screens at once (HDMI and DSI) on a Pi 4
+max_framebuffers=2
+
+[pi3]
+kernel=kernel8.img
+[pi4]
+kernel=kernel8.img
+[pi5]
+kernel=kernel_2712.img

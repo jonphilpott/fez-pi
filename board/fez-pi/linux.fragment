@@ -1,0 +1,75 @@
+# Kernel options on top of Raspberry Pi's bcm2711 / bcm2712 defconfig. Raspberry Pi's defconfigs build many drivers as modules;
+# FEZ's system lives in an initramfs and loads none on purpose, so what a Pi needs at start is built in (=y). A symbol a kernel
+# does not have (the Pi 5 has no bcm2835 sound) is simply ignored.
+# the initramfs, compressed with zstd
+CONFIG_RD_ZSTD=y
+CONFIG_INITRAMFS_COMPRESSION_ZSTD=y
+# play at full speed always: the clock must not drop between audio buffers
+CONFIG_CPU_FREQ_DEFAULT_GOV_PERFORMANCE=y
+# graphics: the Pi's own (vc4 draws HDMI and DSI), and the panels and backlights DSI screens use
+CONFIG_DRM=y
+CONFIG_DRM_VC4=y
+CONFIG_DRM_VC4_HDMI_CEC=n
+CONFIG_DRM_FBDEV_EMULATION=y
+CONFIG_VT=y
+CONFIG_FRAMEBUFFER_CONSOLE=y
+CONFIG_DRM_PANEL_SIMPLE=y
+CONFIG_DRM_PANEL_ILITEK_ILI9881C=y
+CONFIG_DRM_PANEL_JADARD_JD9365DA_H3=y
+CONFIG_DRM_PANEL_RASPBERRYPI_TOUCHSCREEN=y
+CONFIG_DRM_TOSHIBA_TC358762=y
+CONFIG_BACKLIGHT_CLASS_DEVICE=y
+CONFIG_BACKLIGHT_PWM=y
+CONFIG_BACKLIGHT_GPIO=y
+CONFIG_REGULATOR_RASPBERRYPI_TOUCHSCREEN_ATTINY=y
+CONFIG_I2C=y
+CONFIG_I2C_BCM2835=y
+# A DSI screen is controlled over an I2C bus that shares pins with the camera's, behind a switch (a "mux"). The graphics driver
+# starts no screen at all, HDMI included, until every screen named in the device tree is ready, so these must be built in.
+CONFIG_I2C_MUX=y
+CONFIG_I2C_MUX_PINCTRL=y
+# the Pi 4's and 5's HDMI ports read the monitor's details over this I2C controller
+CONFIG_I2C_BRCMSTB=y
+# Pi 5: the I2C, mailbox and DSI drivers on its second chip (RP1)
+CONFIG_I2C_DESIGNWARE_CORE=y
+CONFIG_I2C_DESIGNWARE_PLATFORM=y
+CONFIG_MBOX_RP1=y
+CONFIG_FIRMWARE_RP1=y
+CONFIG_DRM_RP1_DSI=y
+# the Raspberry Pi Touch Display 2's power and backlight chip
+CONFIG_REGULATOR_RASPBERRYPI_TOUCHSCREEN_V2=y
+# touch screens: the official Pi display and the common Goodix, FocalTech (EDT) ones
+CONFIG_INPUT_TOUCHSCREEN=y
+CONFIG_TOUCHSCREEN_EDT_FT5X06=y
+CONFIG_TOUCHSCREEN_RPI_FT5406=y
+CONFIG_TOUCHSCREEN_GOODIX=y
+# keyboards, mice and USB (the Pi 3 and its USB port use dwc2; the Pi 4 and 5 use xhci)
+CONFIG_INPUT_EVDEV=y
+CONFIG_HID_GENERIC=y
+CONFIG_USB_HID=y
+CONFIG_USB_XHCI_HCD=y
+CONFIG_USB_XHCI_PCI=y
+CONFIG_USB_DWC2=y
+CONFIG_USB_DWC2_HOST=y
+CONFIG_USB_STORAGE=y
+CONFIG_SCSI=y
+CONFIG_BLK_DEV_SD=y
+# the SD card, and the FAT32 partitions on it
+CONFIG_MMC=y
+CONFIG_MMC_BCM2835=y
+CONFIG_MMC_SDHCI=y
+CONFIG_MMC_SDHCI_IPROC=y
+CONFIG_MMC_SDHCI_PLTFM=y
+CONFIG_FAT_FS=y
+CONFIG_VFAT_FS=y
+CONFIG_NLS_CODEPAGE_437=y
+CONFIG_NLS_ISO8859_1=y
+# sound and MIDI: the 3.5 mm jack (Pi 3 and 4), HDMI audio through vc4, USB audio and USB MIDI
+CONFIG_SOUND=y
+CONFIG_SND=y
+CONFIG_SND_ARM=y
+CONFIG_SND_BCM2835=y
+CONFIG_SND_SOC=y
+CONFIG_SND_USB=y
+CONFIG_SND_USB_AUDIO=y
+CONFIG_SND_RAWMIDI=y

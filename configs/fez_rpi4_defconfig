@@ -1,0 +1,53 @@
+# FEZ live SD card image, Raspberry Pi 3 and 4 (64-bit): a kernel with the whole system inside it (an initramfs), X with no window manager, and FEZ.
+# Same idea as fez_x86_64_defconfig; the kernel is Raspberry Pi's own fork (the one Buildroot's raspberrypi defconfigs pin).
+# One SD card carries both kernels (make-image.sh); the firmware picks the one for the board.
+BR2_aarch64=y
+BR2_cortex_a72=y
+# the internal toolchain: Buildroot's ready-made Pi toolchains are x86 programs, and the build container may be ARM
+BR2_TOOLCHAIN_BUILDROOT_GLIBC=y
+BR2_TOOLCHAIN_BUILDROOT_CXX=y
+# Buildroot cannot read the version of a kernel fetched as a tarball, so say it (the Pi fork's is 6.12). Without this it
+# assumes ancient headers and falls back to uClibc instead of glibc.
+BR2_KERNEL_HEADERS_AS_KERNEL=y
+BR2_PACKAGE_HOST_LINUX_HEADERS_CUSTOM_6_12=y
+BR2_GLOBAL_PATCH_DIR="board/raspberrypi/patches"
+BR2_TARGET_GENERIC_HOSTNAME="fez"
+BR2_TARGET_GENERIC_ISSUE="FEZ"
+BR2_ROOTFS_DEVICE_CREATION_DYNAMIC_EUDEV=y
+BR2_ROOTFS_OVERLAY="$(BR2_EXTERNAL_FEZ_PATH)/board/fez/overlay"
+BR2_ROOTFS_POST_BUILD_SCRIPT="$(BR2_EXTERNAL_FEZ_PATH)/board/fez/post-build.sh"
+BR2_LINUX_KERNEL=y
+BR2_LINUX_KERNEL_CUSTOM_TARBALL=y
+BR2_LINUX_KERNEL_CUSTOM_TARBALL_LOCATION="$(call github,raspberrypi,linux,21b410140c47ffab5668399f6f143c7d7b935c8b)/linux-21b410140c47ffab5668399f6f143c7d7b935c8b.tar.gz"
+BR2_LINUX_KERNEL_DEFCONFIG="bcm2711"
+BR2_LINUX_KERNEL_CONFIG_FRAGMENT_FILES="$(BR2_EXTERNAL_FEZ_PATH)/board/fez-pi/linux.fragment"
+BR2_LINUX_KERNEL_DTS_SUPPORT=y
+BR2_LINUX_KERNEL_INTREE_DTS_NAME="broadcom/bcm2711-rpi-4-b broadcom/bcm2711-rpi-400 broadcom/bcm2711-rpi-cm4 broadcom/bcm2711-rpi-cm4s broadcom/bcm2710-rpi-3-b broadcom/bcm2710-rpi-3-b-plus broadcom/bcm2710-rpi-cm3"
+BR2_LINUX_KERNEL_NEEDS_HOST_OPENSSL=y
+BR2_LINUX_KERNEL_NEEDS_HOST_LIBELF=y
+# the firmware files are taken from this package's build folder by in-container.sh (it needs them all: Pi 3 and Pi 4 use different ones)
+BR2_PACKAGE_RPI_FIRMWARE=y
+BR2_PACKAGE_RPI_FIRMWARE_VARIANT_PI4=y
+BR2_PACKAGE_ALSA_UTILS=y
+BR2_PACKAGE_ALSA_UTILS_AMIXER=y
+BR2_PACKAGE_ALSA_UTILS_APLAY=y
+BR2_PACKAGE_ALSA_UTILS_RAWMIDI=y
+BR2_PACKAGE_DOSFSTOOLS=y
+BR2_PACKAGE_DOSFSTOOLS_FSCK_FAT=y
+BR2_PACKAGE_DOSFSTOOLS_MKFS_FAT=y
+BR2_PACKAGE_SDL2=y
+BR2_PACKAGE_SDL2_X11=y
+BR2_PACKAGE_XORG7=y
+BR2_PACKAGE_XSERVER_XORG_SERVER=y
+# the Xorg modesetting driver is part of the server and drives the Pi's vc4 graphics
+BR2_PACKAGE_XDRIVER_XF86_INPUT_LIBINPUT=y
+# SDL gets touch screen events from X through XInput2, which needs libXi at build time
+BR2_PACKAGE_XLIB_LIBXI=y
+BR2_PACKAGE_XAPP_XINIT=y
+BR2_PACKAGE_UTIL_LINUX=y
+BR2_PACKAGE_UTIL_LINUX_LIBFDISK=y
+BR2_PACKAGE_UTIL_LINUX_BINARIES=y
+BR2_PACKAGE_FEZ=y
+BR2_TARGET_ROOTFS_CPIO=y
+BR2_TARGET_ROOTFS_INITRAMFS=y
+BR2_TARGET_ROOTFS_TAR=n

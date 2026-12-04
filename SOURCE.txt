@@ -1,0 +1,26 @@
+FEZ Raspberry Pi image: where the source code is
+================================================
+
+This image holds FEZ, which is under the MIT licence (see LICENSE in the FEZ
+repository, https://github.com/jonphilpott/fez), and free software from other
+people: the Linux kernel (Raspberry Pi's fork), the GNU C library, BusyBox,
+X.Org, SDL2, ALSA, udev and others, under the GPL, LGPL and similar licences.
+Each package's licence text is in the source archive below.
+
+It also holds Broadcom's firmware for the Raspberry Pi (bootcode.bin,
+start*.elf, fixup*.dat), which is not free software. It is under Broadcom's
+own licence (LICENCE.broadcom, also on this partition) and is used here only
+on Raspberry Pi hardware.
+
+The complete source code for the free software, with the files that control
+how the image is built (the Buildroot build system at the version used, and
+the fez-pi repository), is in a file named
+
+    FEZ-pi-source-vX.Y.Z.tar.gz
+
+on the GitHub releases page of the fez-pi repository:
+
+    https://github.com/jonphilpott/fez-pi/releases
+
+If you cannot find the file, open an issue there and it will be put there.
+This offer holds for at least three years after the release.

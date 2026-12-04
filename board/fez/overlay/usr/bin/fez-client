@@ -1,0 +1,7 @@
+#!/bin/sh
+# What X runs. Its messages go to FEZ/fez.log on the stick, for finding out why a machine would not play.
+# On the Raspberry Pi image the kernel keeps core 3 free of other work (isolcpus=3 on its command line); run FEZ there.
+if command -v taskset > /dev/null && grep -q isolcpus=3 /proc/cmdline; then
+  exec taskset -c 3 /usr/bin/fez --fullscreen 2>> "$HOME/FEZ/fez.log"
+fi
+exec /usr/bin/fez --fullscreen 2>> "$HOME/FEZ/fez.log"
