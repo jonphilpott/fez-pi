@@ -1,14 +1,26 @@
 #!/bin/bash
 # Makes a release of the Raspberry Pi image: builds both targets, writes the image, zips it, makes the source files
 # (tools/source-archive.sh: the full source archive only when third-party sources changed), and (after you say yes) tags and
-# publishes it on GitHub. NOT YET RUN from start to finish.
-#   tools/release.sh VERSION [FEZ_VERSION_NOTE]     e.g.  tools/release.sh 0.1.0
-# The FEZ inside is its latest GitHub release; set FEZ_VERSION=vX.Y.Z to release an image with another one.
+# publishes it on GitHub.
+#   tools/release.sh        the version is FEZ's: its latest GitHub release goes inside, and the image is released as that vX.Y.Z
+# Set FEZ_VERSION=vX.Y.Z to release another FEZ release instead.
 set -e -o pipefail
 cd "$(dirname "$0")/.."
-V=${1:?usage: tools/release.sh VERSION}; TAG=v$V
+[ $# = 0 ] || { echo "usage: tools/release.sh (no arguments: the version is FEZ's)" >&2; exit 2; }
 [ -z "$(git status --porcelain)" ] || { echo "commit your changes first"; exit 1; }
 unset FEZ_SRC FEZ_TARGET                    # a release is both targets, from a published FEZ
+# GitHub redirects .../releases/latest to .../releases/tag/vX.Y.Z, so the last part of the final address is the newest release.
+if [ -z "$FEZ_VERSION" ]; then
+  url=$(curl -fsSLI -o /dev/null -w '%{url_effective}' https://github.com/jonphilpott/fez/releases/latest)
+  FEZ_VERSION=${url##*/}
+fi
+case $FEZ_VERSION in v[0-9]*) ;; *) echo "not a FEZ release: $FEZ_VERSION" >&2; exit 1 ;; esac
+export FEZ_VERSION                          # build.sh downloads and builds this one
+TAG=$FEZ_VERSION; V=${TAG#v}
+echo "FEZ release: $TAG"
+if git rev-parse -q --verify "refs/tags/$TAG" > /dev/null || gh release view "$TAG" > /dev/null 2>&1; then
+  echo "this repository already has a tag or release $TAG" >&2; exit 1
+fi
 mkdir -p dist
 ./build.sh > dist/build.log 2>&1
 FEZV=$(cat out/rpi4/FEZ_VERSION)
