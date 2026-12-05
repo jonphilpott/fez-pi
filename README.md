@@ -4,7 +4,24 @@ A disk image that boots a Raspberry Pi 3, 4 or 5 straight into [FEZ](https://git
 virtual analog synth. Write it to an SD card or a USB drive, power on, play. Patches and recordings go in `FEZ/` on a FAT32
 partition the card makes for itself on first start, so any computer can read them.
 
-**Status: untested.** Built but not yet booted on any board. Pi 3B first, then the rest.
+**Status: early.** Booted on a Pi 3B from a USB drive; see the first-boot step below.
+
+## First boot on a Pi 3B (USB drive)
+
+On a freshly written drive, the Pi 3B's USB has failed to start when a keyboard was plugged in: no keyboard, and no `FEZ`
+partition (FEZ warns that nothing will be saved). The cause is not known. So for the first boot only:
+
+1. Write the image, leave the keyboard unplugged, and power on. This boot makes the `FEZ` partition.
+2. Once FEZ is up, wait a few seconds, then unplug the power (without a keyboard there is no Ctrl+Q).
+3. Plug the keyboard in and power on again. Later boots work with it in.
+
+On Linux you can instead make the partition before the first boot, and boot with the keyboard in (tried once, and it worked).
+Find the drive with `lsblk -o NAME,SIZE,MODEL,LABEL` (the one holding `FEZBOOT`), unmount it, and put its name in place of
+`sdX`. **The wrong name can destroy another disk's data.**
+
+    echo ',,c' | sudo sfdisk --append /dev/sdX
+    sudo mkfs.fat -F 32 -n FEZ /dev/sdX2
+    sync
 
 ## Build
 
