@@ -31,6 +31,10 @@ FEZ runs on core 3, which the kernel keeps free (`isolcpus=3`).
 ## Licences
 
 FEZ is MIT (`LICENSE`). The image also holds GPL and similar free software, and Broadcom's firmware under `LICENCE.broadcom`.
-`SOURCE.txt` says where the source is. Not yet done: the source archive for this image.
+`SOURCE.txt` says where the source is.
+
+`tools/release.sh VERSION` makes a release. Each one carries a small `FEZ-pi-build` source file; the full `FEZ-pi-source`
+archive (over 1 GB) is made and uploaded only when Buildroot or a third-party source changes, and otherwise the release notes
+link to the last one. `tools/full-source.txt` records what that one holds.
 
 The PC (x86_64) live USB image is still built in the FEZ repository's `os/` folder.

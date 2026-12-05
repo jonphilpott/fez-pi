@@ -14,13 +14,16 @@ on Raspberry Pi hardware.
 
 The complete source code for the free software, with the files that control
 how the image is built (the Buildroot build system at the version used, and
-the fez-pi repository), is in a file named
+the fez-pi repository), is in files named
 
-    FEZ-pi-source-vX.Y.Z.tar.gz
+    FEZ-pi-build-vX.Y.Z.tar.gz    (FEZ and the build settings)
+    FEZ-pi-source-vX.Y.Z.tar.gz   (everything else)
 
-on the GitHub releases page of the fez-pi repository:
+on the GitHub releases page of the fez-pi repository. The notes of each
+release say which files go with it; the second one may be attached to an
+earlier release, when that software has not changed since.
 
     https://github.com/jonphilpott/fez-pi/releases
 
-If you cannot find the file, open an issue there and it will be put there.
+If you cannot find a file, open an issue there and it will be put there.
 This offer holds for at least three years after the release.
