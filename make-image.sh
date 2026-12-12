@@ -1,5 +1,5 @@
 #!/bin/bash
-# Makes out/fez-pi.img from the two Pi builds: the disk image for an SD card (write it with Raspberry Pi Imager's "use custom",
+# Makes out/fez-pi.img and out/fez-pi-tablet.img from the two Pi builds: the disk image for an SD card (write it with Raspberry Pi Imager's "use custom",
 # Etcher or dd). Needs FEZ_TARGET=rpi4 ./build.sh and FEZ_TARGET=rpi5 ./build.sh to have run first (they fill out/rpi4 and rpi5).
 #   ./make-image.sh [SIZE_MB]      (default 256; the card must be at least that big, and any bigger one is fine)
 # The image holds one FAT32 partition, labelled FEZBOOT, which is what a Pi's firmware reads at power on:
@@ -8,6 +8,8 @@
 #   start*.elf, fixup*.dat, bootcode.bin   the firmware's own files (a Pi 3 and a Pi 4 use different ones)
 #   config.txt, cmdline.txt   plain text: boot settings and the kernel's command line (board/fez-pi/)
 #   SOURCE.txt         where the source code of everything in the image is
+# The tablet image is the same, except that its cmdline.txt also says fez.tablet, which makes fez-client start FEZ with
+# --tablet (the handheld UI with a touch deck below it), for a Pi with a touchscreen.
 # On its first start the card adds a second partition, labelled FEZ, in all the free space after it, for patches and recordings
 # (fez-boot does this, as on the PC stick). Any computer can read both partitions.
 set -e
@@ -20,9 +22,13 @@ FROM ubuntu:24.04
 RUN apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends dosfstools mtools fdisk
 DOCKERFILE
 fi
-docker run --rm -e MB="$SIZE" -v "$PWD/out":/out -v "$PWD/board/fez-pi":/cfg:ro -v "$PWD/SOURCE.txt":/SOURCE.txt:ro fez-os-pi-image sh -c '
+# The tablet's cmdline.txt: the normal one with fez.tablet added to its single line.
+mkdir -p out/cfg-tablet
+{ tr -d '\n' < board/fez-pi/cmdline.txt; echo " fez.tablet"; } > out/cfg-tablet/cmdline.txt
+for VARIANT in "" -tablet; do
+docker run --rm -e MB="$SIZE" -e VARIANT="$VARIANT" -v "$PWD/out":/out -v "$PWD/board/fez-pi":/cfg:ro -v "$PWD/out/cfg-tablet":/cfgt:ro -v "$PWD/SOURCE.txt":/SOURCE.txt:ro fez-os-pi-image sh -c '
   set -e
-  IMG=/out/fez-pi.img; OFF=1048576
+  IMG=/out/fez-pi$VARIANT.img; OFF=1048576
   rm -f $IMG; truncate -s ${MB}M $IMG
   # an MBR partition table, one FAT32 partition (type c) from sector 2048: the Pi firmware reads exactly this
   echo "start=2048, type=c, bootable" | sfdisk -q $IMG
@@ -34,7 +40,11 @@ docker run --rm -e MB="$SIZE" -v "$PWD/out":/out -v "$PWD/board/fez-pi":/cfg:ro 
   put /out/rpi4/bootcode.bin /out/rpi4/start*.elf /out/rpi4/fixup*.dat ::/
   mmd -i $IMG@@$OFF ::/overlays
   put /out/rpi4/overlays/* ::/overlays/
-  put /cfg/config.txt /cfg/cmdline.txt /SOURCE.txt /out/rpi4/LICENCE.broadcom ::/
+  CMD=/cfg/cmdline.txt; [ -n "$VARIANT" ] && CMD=/cfgt/cmdline.txt
+  put /cfg/config.txt /SOURCE.txt /out/rpi4/LICENCE.broadcom ::/
+  put $CMD ::/cmdline.txt
   mdir -i $IMG@@$OFF ::/
 '
-ls -l out/fez-pi.img
+done
+rm -rf out/cfg-tablet
+ls -l out/fez-pi.img out/fez-pi-tablet.img

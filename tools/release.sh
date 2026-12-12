@@ -24,11 +24,13 @@ fi
 mkdir -p dist
 ./build.sh > dist/build.log 2>&1
 FEZV=$(cat out/rpi4/FEZ_VERSION)
-cp out/fez-pi.img dist/FEZ-pi-v$V.img
-(cd dist && rm -f FEZ-pi-v$V.zip && zip -q FEZ-pi-v$V.zip FEZ-pi-v$V.img) && rm dist/FEZ-pi-v$V.img
+for N in "" -tablet; do
+  cp out/fez-pi$N.img dist/FEZ-pi$N-v$V.img
+  (cd dist && rm -f FEZ-pi$N-v$V.zip && zip -q FEZ-pi$N-v$V.zip FEZ-pi$N-v$V.img) && rm dist/FEZ-pi$N-v$V.img
+done
 tools/source-archive.sh "$V"
 FULL=$(cat dist/source-$TAG.full)
-FILES=(dist/FEZ-pi-v$V.zip dist/FEZ-pi-build-$TAG.tar.gz)
+FILES=(dist/FEZ-pi-v$V.zip dist/FEZ-pi-tablet-v$V.zip dist/FEZ-pi-build-$TAG.tar.gz)
 FULLNAME=FEZ-pi-source-$FULL.tar.gz
 if [ "$FULL" = "$TAG" ]; then
   FILES+=(dist/$FULLNAME)
@@ -37,7 +39,7 @@ else                                        # an earlier archive is relied on, s
     { echo "$FULLNAME is missing from release $FULL: run again with FEZ_PI_FULL=1" >&2; exit 1; }
 fi
 REPO=$(gh repo view --json url --jq .url)
-NOTES="FEZ $FEZV on a Raspberry Pi 3, 4 or 5. Write the .img inside the zip to an SD card or USB drive.
+NOTES="FEZ $FEZV on a Raspberry Pi 3, 4 or 5. Write the .img inside the zip to an SD card or USB drive. FEZ-pi-tablet is the same, but starts FEZ with --tablet (a touch deck under the screens), for a Pi with a touchscreen.
 
 Source code: FEZ-pi-build-$TAG.tar.gz (FEZ and the build settings) in this release, and for the other free software in the image [$FULLNAME]($REPO/releases/download/$FULL/$FULLNAME)."
 ls -l "${FILES[@]}"

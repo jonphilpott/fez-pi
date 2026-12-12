@@ -27,11 +27,14 @@ Find the drive with `lsblk -o NAME,SIZE,MODEL,LABEL` (the one holding `FEZBOOT`)
 
 Needs Docker (Colima works) and about 40 GB of disk. The first build takes hours (toolchain and kernel, twice).
 
-    ./build.sh                      # both targets, then out/fez-pi.img (256 MB)
+    ./build.sh                      # both targets, then out/fez-pi.img and out/fez-pi-tablet.img (256 MB each)
     FEZ_TARGET=rpi4 ./build.sh      # one target only: Pi 3 and 4 -> out/rpi4/ (rpi5: Pi 5)
 
 It builds FEZ's latest GitHub release. `FEZ_VERSION=v0.5.20 ./build.sh` picks another; `FEZ_SRC=~/git/fez ./build.sh` builds
 your own checkout (uncommitted edits included). `FEZ_PI_VOLUME=fez-os-build` reuses the Docker volume of the old in-repo build.
+
+The two images differ only in `cmdline.txt`: the tablet one adds `fez.tablet`, which makes `fez-client` start `fez --tablet`
+(the handheld screens with a deck of touch controls below), for a Pi with a touchscreen. Use `fez-pi.img` otherwise.
 
 ## How it works
 

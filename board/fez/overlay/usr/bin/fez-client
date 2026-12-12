@@ -1,7 +1,10 @@
 #!/bin/sh
 # What X runs. Its messages go to FEZ/fez.log on the stick, for finding out why a machine would not play.
 # On the Raspberry Pi image the kernel keeps core 3 free of other work (isolcpus=3 on its command line); run FEZ there.
+# The tablet image (touchscreens) has fez.tablet on its kernel command line (cmdline.txt): start FEZ with --tablet.
+ARGS=--fullscreen
+grep -q fez.tablet /proc/cmdline && ARGS="--tablet --fullscreen"
 if command -v taskset > /dev/null && grep -q isolcpus=3 /proc/cmdline; then
-  exec taskset -c 3 /usr/bin/fez --fullscreen 2>> "$HOME/FEZ/fez.log"
+  exec taskset -c 3 /usr/bin/fez $ARGS 2>> "$HOME/FEZ/fez.log"
 fi
-exec /usr/bin/fez --fullscreen 2>> "$HOME/FEZ/fez.log"
+exec /usr/bin/fez $ARGS 2>> "$HOME/FEZ/fez.log"
