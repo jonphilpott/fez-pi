@@ -22,8 +22,9 @@ define FEZ_BUILD_CMDS
 		SDL_LIBS="$(shell $(STAGING_DIR)/usr/bin/sdl2-config --libs)"
 endef
 
+# FEZ 0.10.0 moved the program from the top folder into build/; FEZ_VERSION can still name an older release.
 define FEZ_INSTALL_TARGET_CMDS
-	$(INSTALL) -D -m 0755 $(@D)/fez $(TARGET_DIR)/usr/bin/fez
+	f=$(@D)/build/fez; [ -f $$f ] || f=$(@D)/fez; $(INSTALL) -D -m 0755 $$f $(TARGET_DIR)/usr/bin/fez
 endef
 
 $(eval $(generic-package))
